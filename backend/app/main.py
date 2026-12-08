@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from app.schemas.recipe import RecipeRequest,RecipeResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.services.recipe_service import generate_recipe
 app=FastAPI()
@@ -11,12 +11,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-class RecipeRequest(BaseModel):
-    ingredients: list[str]
-    cuisine: str = ""
-
-class RecipeResponse(BaseModel):
-    recipe:str 
+ 
 
 @app.get("/")    
 def root():
