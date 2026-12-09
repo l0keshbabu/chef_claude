@@ -1,7 +1,6 @@
 from fastapi import FastAPI
-from app.schemas.recipe import RecipeRequest,RecipeResponse
 from fastapi.middleware.cors import CORSMiddleware
-from app.services.recipe_service import generate_recipe
+from app.routes.recipe import router as recipe_router
 app=FastAPI()
 app.add_middleware(
     CORSMiddleware,
@@ -11,12 +10,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
- 
+app.include_router(recipe_router)
 
 @app.get("/")    
 def root():
     return {"message":"Chef Claude API is running!"}
-
-@app.post("/api/recipe", response_model=RecipeResponse)
-def recipe(request: RecipeRequest):
-    return generate_recipe(request.ingredients,request.cuisine)
