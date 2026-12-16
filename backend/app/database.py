@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
+from sqlalchemy import create_engine
 
 BASE_DIR=Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -43,3 +44,13 @@ DATABASE_URL = URL.create(
     database=DB_NAME,
     query={"charset": "utf8mb4"},
 )    
+
+engine=create_engine(
+    DATABASE_URL,
+    pool_size=5,
+    max_overflow=10,
+    pool_timeout=30,
+    pool_pre_ping=True,
+    pool_recycle=3600,
+    echo=False,
+)
