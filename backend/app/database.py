@@ -3,6 +3,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
 from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 BASE_DIR=Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -54,3 +55,8 @@ engine=create_engine(
     pool_recycle=3600,
     echo=False,
 )
+
+sessionLocal=sessionmaker(
+    bind=engine,
+    autoflush=False,
+    expire_on_commit=False,)
