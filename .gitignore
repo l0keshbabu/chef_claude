@@ -8,6 +8,8 @@ coverage/
 
 # production
 build/
+dist/
+dist-ssr/
 
 # environment variables
 .env

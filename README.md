@@ -26,7 +26,7 @@ The project is currently being extended with MySQL-based persistent recipe stora
 
 | Layer | Technology |
 |---|---|
-| Frontend | React.js (Create React App) |
+| Frontend | React.js (Vite) |
 | Styling | CSS |
 | Backend | Python 3.12, FastAPI |
 | API server | Uvicorn |
@@ -72,13 +72,16 @@ chef_claude/
 │   ├── src/
 │   │   ├── assets/
 │   │   ├── api.js
-│   │   ├── Cheff.js
+│   │   ├── Cheff.jsx
 │   │   ├── Cheff.css
-│   │   ├── ClaudeRecipe.js
-│   │   ├── IngredientsList.js
-│   │   └── index.js
+│   │   ├── ClaudeRecipe.jsx
+│   │   ├── IngredientsList.jsx
+│   │   └── index.jsx
+│   ├── eslint.config.js
+│   ├── index.html
 │   ├── package.json
-│   └── package-lock.json
+│   ├── package-lock.json
+│   └── vite.config.js
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py
@@ -254,7 +257,7 @@ Open a second terminal from the project root:
 ```bash
 cd frontend
 npm install
-npm start
+npm run dev
 ```
 
 Frontend: http://localhost:3000
