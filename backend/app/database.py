@@ -3,7 +3,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker,DeclarativeBase
+from sqlalchemy.orm import sessionmaker,DeclarativeBase,Session
+from collections.abc import Generator
 
 BASE_DIR=Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -63,3 +64,12 @@ sessionLocal=sessionmaker(
 
 class Base(DeclarativeBase):
     pass
+
+def get_db() -> Generator[Session, None, None]:
+    db = sessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()
+           
