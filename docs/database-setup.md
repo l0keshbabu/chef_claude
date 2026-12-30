@@ -75,6 +75,58 @@ Verify the assigned privileges:
 ```sql
 SHOW GRANTS FOR 'chef_claude_app'@'localhost';
 ```
+### 4.1 Runtime Permissions
+
+The application uses a dedicated MySQL account,
+`chef_claude_app`, instead of the root account.
+
+During normal application operation, only the following
+permissions are required:
+
+| Privilege | Purpose |
+|---|---|
+| SELECT | Retrieve saved recipes |
+| INSERT | Save new recipes |
+| DELETE | Remove saved recipes |
+
+The `UPDATE`, `CREATE`, `ALTER` and `DROP` privileges
+are not required during normal application operation.
+
+### 4.2 Schema Initialization and Privilege Revocation
+
+The `CREATE` privilege is temporarily granted during
+initial database setup.
+
+After the `recipes` table has been created and verified,
+revoke the `CREATE` privilege using an administrative account.
+
+If `partial_revokes` is `OFF`:
+
+```sql
+REVOKE CREATE
+ON `chef\_claude`.*
+FROM 'chef_claude_app'@'localhost';
+```
+
+If `partial_revokes` is `ON`:
+
+```sql
+REVOKE CREATE
+ON chef_claude.*
+FROM 'chef_claude_app'@'localhost';
+```
+
+Verify the final application permissions:
+
+```sql
+SHOW GRANTS FOR 'chef_claude_app'@'localhost';
+```
+
+The application account should retain only the required
+runtime database privileges: `SELECT`, `INSERT` and `DELETE`.
+
+Future schema changes should be performed using an
+authorized administrator or a dedicated migration account.
 
 ## 5. Configure Environment Variables
 
@@ -118,9 +170,15 @@ Confirm that:
 - The `chef_claude` database is accessible.
 - The database contains no tables on a fresh installation.
 
-Application tables are managed through SQLAlchemy ORM.
-The database infrastructure is configured, and application
-tables will be initialized when the ORM models are implemented.
+Application tables are defined using SQLAlchemy ORM models
+and created through explicit database schema initialization.
+
+On a fresh installation, the database may initially contain
+no tables. After schema initialization, the `recipes` table
+should be available.
+
+The application account operates with restricted runtime
+permissions after schema initialization is complete.
 
 ## 7. Security Guidelines
 
@@ -259,11 +317,11 @@ class Base(DeclarativeBase):
     pass
 ```
 
-Future ORM models will inherit from this shared Base class.
+All application ORM models inherit from this shared Base class.
 
 SQLAlchemy manages model registration, table metadata and mappings between Python classes and database tables.
 
-Physical table creation will be performed explicitly during database schema initialization.
+Physical tables are created explicitly during database schema initialization.
 
 ## 9. Database Verification
 
@@ -322,6 +380,60 @@ All ORM infrastructure checks passed!
 
 These scripts provide lightweight development smoke tests without modifying application data or creating database tables.
 
+### 9.3 Database Schema Check
+
+```bash
+python -m scripts.check_schema
+```
+
+This script verifies:
+
+- Physical table existence.
+- Database column names and data types.
+- Primary key configuration.
+- Database indexes.
+- CHECK constraints.
+- Timestamp default configuration.
+- Consistency between ORM models and the physical database schema.
+
+### 9.4 Database CRUD Check
+
+```bash
+python -m scripts.check_crud
+```
+
+This script verifies:
+
+- Recipe creation.
+- Recipe retrieval by ID.
+- Recipe filtering.
+- Recipe sorting.
+- Recipe deletion.
+- Database constraint enforcement.
+- Transaction rollback and recovery.
+
+### 9.5 Complete Database Verification
+
+Run the following commands from the `backend` directory
+with the virtual environment activated:
+
+```bash
+python -m scripts.check_database
+python -m scripts.check_orm
+python -m scripts.check_schema
+python -m scripts.check_crud
+```
+
+Together, these scripts verify database connectivity,
+ORM infrastructure, physical table structure, database
+operations, constraint enforcement and transaction recovery.
+
+The connectivity, ORM and schema checks are non-destructive.
+
+The CRUD verification script performs database write
+operations using test data and should be executed against
+a development or test database.
+
 ## 10. Current Implementation Status
 
 ### Completed
@@ -339,15 +451,25 @@ These scripts provide lightweight development smoke tests without modifying appl
 - [x] FastAPI dependency injection
 - [x] Database connectivity verification
 - [x] ORM infrastructure verification
+- [x] Recipe ORM model
+- [x] Database table initialization
+- [x] Database constraints and indexes
+- [x] Database schema verification
+- [x] Recipe database operations
+- [x] Transaction rollback and recovery verification
+- [x] Database CRUD verification
+- [x] Runtime database permission restriction
 
 ### Upcoming
 
-- [ ] Recipe ORM model
-- [ ] Database table initialization
 - [ ] Structured AI recipe responses
 - [ ] Save Recipe API
 - [ ] Retrieve Recipes APIs
 - [ ] Delete Recipe API
 - [ ] Frontend saved recipes integration
 
-The database infrastructure is ready to support the upcoming Saved Recipes feature.
+The database infrastructure, ORM models, physical schema
+and database operations are implemented and verified.
+
+The database layer is ready for integration with the
+Saved Recipes REST API endpoints.
